@@ -134,10 +134,45 @@ section{display:none}section.on{display:block}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:25;width:100%;height:100%}
 .note{font-size:14px;opacity:.75;margin-top:14px}
+/* entrada con usuario */
+#gate{display:none}
+.lock body>*:not(#gate){display:none!important}
+.lock #gate{display:grid;min-height:100vh;place-items:center;padding:16px}
+#gate form{background:var(--panel);border-radius:28px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+#gate h1{font-size:40px;margin-bottom:6px}
+#gate p{margin:0 0 18px;font-size:18px}
+#gate label{display:block;text-align:left;font-weight:600;font-size:17px;margin:0 0 12px}
+#gate input{display:block;width:100%;margin-top:4px;min-height:52px;padding:8px 14px;border-radius:16px;border:3px solid rgba(127,127,127,.35);background:var(--soft);color:var(--ink);font:inherit;font-size:20px}
+#gate input:focus{outline:4px solid var(--sky);outline-offset:1px}
+#gate .btn{width:100%;margin-top:6px}
+#gErr{color:var(--red);font-weight:700;min-height:26px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>
+/* Entrada con usuario: se recuerda en este aparato */
+const GATE='4c30f77f1d0cc7d09cb2918bf568e23e40e148cfa2da17ad53d74bfc057ea595';
+try{if(localStorage.getItem('pyj-entrada')!==GATE)document.documentElement.classList.add('lock')}catch(e){document.documentElement.classList.add('lock')}
+</script>
 </head>
 <body>
+<div id="gate"><form id="gForm" autocomplete="on">
+ <h1>Pinta y juega</h1>
+ <p>Escribe tu usuario y tu contraseña.</p>
+ <label>Usuario<input id="gUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+ <label>Contraseña<input id="gPass" name="password" type="password" autocomplete="current-password" required></label>
+ <button class="btn" type="submit">Entrar</button>
+ <div id="gErr" role="alert"></div>
+</form></div>
+<script>
+document.getElementById('gForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const u=document.getElementById('gUser').value.trim().toLowerCase(),p=document.getElementById('gPass').value;
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':'+p));
+ const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(h===GATE){try{localStorage.setItem('pyj-entrada',GATE)}catch(_){}document.documentElement.classList.remove('lock');document.getElementById('gErr').textContent=''}
+ else{document.getElementById('gErr').textContent='Usuario o contraseña incorrectos';document.getElementById('gPass').value=''}
+});
+</script>
 <header class="top">
  <button class="home" id="homeBtn" aria-label="Volver al inicio" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
  <div class="vt" id="vt">Pinta y juega</div>
