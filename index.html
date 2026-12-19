@@ -149,9 +149,40 @@ section{display:none}section.on{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
-/* Entrada con usuario: se recuerda en este aparato */
-const GATE='4c30f77f1d0cc7d09cb2918bf568e23e40e148cfa2da17ad53d74bfc057ea595';
-try{if(localStorage.getItem('pyj-entrada')!==GATE)document.documentElement.classList.add('lock')}catch(e){document.documentElement.classList.add('lock')}
+/* Cuenta en la nube (Supabase): usuario y contraseña, recordados en este aparato */
+const PYJ=(()=>{
+ const URL_='https://jqqtjygmdoadofarnbco.supabase.co/rest/v1/rpc/',KEY='sb_publishable_5fSvvUgb3kU5zIxmQFWJHg_CKP508Do',LSK='pyj-cuenta';
+ let cuenta=null;try{cuenta=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
+ if(!cuenta||!cuenta.u||!cuenta.p){cuenta=null;document.documentElement.classList.add('lock')}
+ async function call(fn,args,cred){
+  const c=cred||cuenta;
+  const r=await fetch(URL_+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({u:c.u,p:c.p,...args})});
+  const t=await r.text();
+  if(!r.ok){if(t.includes('pyj: usuario')){salir()}throw new Error(t)}
+  return t?JSON.parse(t):null;
+ }
+ function salir(){try{localStorage.removeItem(LSK)}catch(e){}location.reload()}
+ async function entrar(u,p){const ok=await call('pyj_entrar',{},{u,p});if(ok){try{localStorage.setItem(LSK,JSON.stringify({u,p}))}catch(e){}}return ok}
+ const b64=blob=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(blob)});
+ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+ /* Mismas funciones que usa la app con la base de datos de Claude */
+ const db={
+  collection:()=>({get:async()=>{const l=await call('pyj_listar',{});return{docs:(l||[]).map(x=>({data:()=>x})),metadata:{fromCache:false}}}}),
+  doc:path=>{
+   if(path==='nube/perfil')return{
+    get:async()=>{const n=await call('pyj_estrellas',{});return{exists:true,data:()=>({estrellas:n})}},
+    set:o=>call('pyj_estrellas',{n:+o.estrellas||0})};
+   const did=path.split('/').pop();
+   return{set:o=>call('pyj_guardar',{did,datos:o,ts:+o.ts||0}),delete:()=>call('pyj_borrar',{did})};
+  }
+ };
+ const assets={
+  upload:async blob=>{const id=rid();await call('pyj_guardar_linea',{lid:id,png:await b64(blob)});return{id}},
+  delete:id=>call('pyj_borrar_linea',{lid:id})
+ };
+ async function linea(id){const s=await call('pyj_linea',{lid:id});if(!s)return null;const bin=atob(s),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/png'})}
+ return{get on(){return!!cuenta},get usuario(){return cuenta&&cuenta.u},entrar,salir,db,assets,linea};
+})();
 </script>
 </head>
 <body>
@@ -166,11 +197,13 @@ try{if(localStorage.getItem('pyj-entrada')!==GATE)document.documentElement.class
 <script>
 document.getElementById('gForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const u=document.getElementById('gUser').value.trim().toLowerCase(),p=document.getElementById('gPass').value;
- const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':'+p));
- const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
- if(h===GATE){try{localStorage.setItem('pyj-entrada',GATE)}catch(_){}document.documentElement.classList.remove('lock');document.getElementById('gErr').textContent=''}
- else{document.getElementById('gErr').textContent='Usuario o contraseña incorrectos';document.getElementById('gPass').value=''}
+ const u=document.getElementById('gUser').value.trim().toLowerCase(),p=document.getElementById('gPass').value,err=document.getElementById('gErr'),btn=e.submitter;
+ err.textContent='';if(btn)btn.disabled=true;
+ try{
+  if(await PYJ.entrar(u,p)){location.reload();return}
+  err.textContent='Usuario o contraseña incorrectos';document.getElementById('gPass').value='';
+ }catch(_){err.textContent='No hay conexión. Prueba otra vez.'}
+ if(btn)btn.disabled=false;
 });
 </script>
 <header class="top">
@@ -477,12 +510,15 @@ async function pushRemote(id){
 let starTimer=0;
 function pushStars(){if(!db)return;clearTimeout(starTimer);starTimer=setTimeout(()=>{db.doc(prof).set({estrellas:stars}).catch(()=>{})},1500)}
 (async()=>{
- const C=window.claude;if(!C||!C.use)return;
+ const C=window.claude;
  try{
-  const [d,u]=await Promise.all([C.use('db'),C.use('user')]);
-  if(!d||!u)return;
-  const uid=await u.id();if(!uid)return;
-  db=d;coll=`data/users/${uid}/lists/dibujos`;prof=`data/users/${uid}/perfil`;
+  if(C&&C.use){
+   const [d,u]=await Promise.all([C.use('db'),C.use('user')]);
+   if(!d||!u)return;
+   const uid=await u.id();if(!uid)return;
+   db=d;coll=`data/users/${uid}/lists/dibujos`;prof=`data/users/${uid}/perfil`;
+  }else if(PYJ.on){db=PYJ.db;coll='nube/dibujos';prof='nube/perfil'}
+  else return;
   setSync('Conectando…');
   const to=setTimeout(()=>setSync('Guardado en este aparato'),10000);
   const snap=await db.collection(coll).get();
@@ -511,7 +547,7 @@ const idb=(()=>{let p=null;
  const tx=(m,f)=>open().then(d=>new Promise((ok,ko)=>{const t=d.transaction('lineas',m);const q=f(t.objectStore('lineas'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
 let assetsP=null;
-const getAssets=()=>assetsP||(assetsP=(window.claude&&window.claude.use?window.claude.use('assets'):Promise.resolve(null)).catch(()=>null));
+const getAssets=()=>assetsP||(assetsP=(window.claude&&window.claude.use?window.claude.use('assets'):Promise.resolve(PYJ.on?PYJ.assets:null)).catch(()=>null));
 async function uploadLine(id,blob){
  const as=await getAssets();if(!as)return;
  try{const r=await as.upload(blob,{type:'image/png'});
@@ -541,7 +577,7 @@ async function blobD(blob){
 async function getMask(d){
  if(masks[d.id])return masks[d.id];
  let b=await idb.get(d.id).catch(()=>null);
- if(!b&&d.a){try{const r=await fetch('/_blob/'+d.a);if(r.ok){b=await r.blob();idb.set(d.id,b).catch(()=>{})}}catch(e){}}
+ if(!b&&d.a){try{if(window.claude&&window.claude.use){const r=await fetch('/_blob/'+d.a);if(r.ok)b=await r.blob()}else if(PYJ.on)b=await PYJ.linea(d.a);if(b)idb.set(d.id,b).catch(()=>{})}catch(e){}}
  if(!b)return null;
  try{return masks[d.id]=await blobD(b)}catch(e){return null}
 }
