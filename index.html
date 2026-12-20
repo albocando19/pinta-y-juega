@@ -35,7 +35,9 @@ section{display:none}section.on{display:block}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;padding:8px 0 20px}
 .hero h1{font-size:clamp(40px,7vw,64px)}
 .hero p{font-size:20px;margin:10px 0 22px;max-width:30ch}
-.heroart{background:#fff;border-radius:32px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.18);transform:rotate(1.5deg)}
+.heroart{background:#fff;border-radius:32px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.18);transform:rotate(1.5deg);display:block;width:100%}
+.heroart.go{cursor:pointer}
+.heroart canvas,.heroart svg{display:block;width:100%;height:auto;border-radius:24px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tile{border-radius:24px;padding:14px 12px 12px;color:#fff;text-align:center;font-size:21px;font-weight:700;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -224,7 +226,7 @@ document.getElementById('gForm').addEventListener('submit',async e=>{
     <p>Colorea dinosaurios y animales, dibuja lo que quieras y aprende jugando.</p>
     <div class="tiles" id="tiles"></div>
    </div>
-   <div class="heroart" id="heroArt"></div>
+   <button class="heroart" id="heroArt" type="button"></button>
   </div>
  </section>
  <section id="v-colorear">
@@ -537,6 +539,7 @@ function pushStars(){if(!db)return;clearTimeout(starTimer);starTimer=setTimeout(
   }
   lsSave();setSync('Guardado en tu cuenta');
   if(view==='galeria')renderGal();
+  if(view==='inicio')renderHero();
   for(const id in store){const x=store[id];if(x.t==='img'&&!x.a){const b=await idb.get(id).catch(()=>null);if(b)uploadLine(id,b)}}
   try{const ps=await db.doc(prof).get();const n=ps.exists?+(ps.data().estrellas)||0:0;if(n>stars){stars=n;showStars()}else if(stars>n)pushStars()}catch(e){}
  }catch(e){setSync('Guardado en este aparato')}
@@ -743,6 +746,7 @@ function show(v){
  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  $('vt').textContent=TITLES[v];$('homeBtn').hidden=v==='inicio';
  if(v==='galeria')renderGal();
+ if(v==='inicio')renderHero();
  if(v==='numeros'&&!M.ans&&M.ans!==0)newM();
  if(v==='laberinto'&&!Z.cells)newMaze();
  if(v==='colores'&&!CG.a)newC();
@@ -753,7 +757,25 @@ $('homeBtn').onclick=()=>go('inicio');
 
 /* ---------- Inicio ---------- */
 const heroFill={bg:'#bfe8ff',0:'#ff7a2e',1:'#ff7a2e',2:'#ff7a2e',3:'#2fb35a',4:'#2fb35a',5:'#2fb35a',6:'#2fb35a',7:'#ffffff',8:'#2fb35a',9:'#fff27a'};
-$('heroArt').innerHTML=fullSVG({t:'trex',f:heroFill,s:[]},'role="img" aria-label="Tiranosaurio coloreado"');
+/* Portada: un dibujo coloreado de Mis dibujos, distinto cada vez */
+let heroId=null,heroN=0;
+function heroDefault(){heroId=null;const el=$('heroArt');el.classList.remove('go');el.setAttribute('aria-label','Tiranosaurio coloreado');el.innerHTML=fullSVG({t:'trex',f:heroFill,s:[]},'aria-hidden="true"')}
+async function renderHero(){
+ const list=Object.values(store).filter(d=>d.t==='img'?(d.o&&d.o.length)||d.s.length:Object.keys(d.f).length||d.s.length);
+ if(!list.length){heroDefault();return}
+ let d=list[Math.floor(Math.random()*list.length)];
+ if(list.length>1&&d.id===heroId)d=list[(list.indexOf(d)+1)%list.length];
+ const n=++heroN,el=$('heroArt');
+ if(d.t==='img'){
+  const c=await compose(d,700).catch(()=>null);
+  if(n!==heroN)return;
+  if(!c){heroDefault();return}
+  el.replaceChildren(c);
+ }else el.innerHTML=fullSVG(d,'aria-hidden="true"');
+ heroId=d.id;el.classList.add('go');el.setAttribute('aria-label','Seguir pintando: '+T[d.t].n);
+}
+$('heroArt').onclick=()=>{if(heroId&&store[heroId])openDrawing(store[heroId])};
+heroDefault();
 const TILES=[
  ['colorear','Colorear','var(--red)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><path d="M14 40c4-14 18-24 30-20 8 3 8 14-2 16-6 1-8 6-4 10-12 4-26 2-24-6z" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><circle cx="26" cy="30" r="4" fill="#ff5b3a"/><circle cx="36" cy="26" r="4" fill="#3fa7d6"/><circle cx="24" cy="40" r="4" fill="#25a866"/></svg>`],
  ['dibujar','Dibujar','var(--sky)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><path d="M18 46l4-12 22-22 8 8-22 22z" fill="#ff9f1c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M18 46l4-12 8 8z" fill="#ffe0b0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`],
