@@ -130,6 +130,16 @@ section{display:none}section.on{display:block}
 .co{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:18px}
 .co i{display:block;width:clamp(72px,16vw,96px);height:clamp(72px,16vw,96px);border-radius:50%;border:4px solid rgba(0,0,0,.2);box-shadow:0 5px 0 rgba(0,0,0,.18)}
 .co:disabled{opacity:.3}
+.wpic{font-size:clamp(84px,18vw,140px);line-height:1.2;text-align:center;margin:10px auto;width:fit-content;background:#fff;border-radius:28px;padding:4px 28px}
+.wslots{display:flex;justify-content:center;gap:6px;margin:16px auto 8px;max-width:760px}
+.ws{flex:0 1 64px;min-width:0;aspect-ratio:.8;border-radius:14px;border:3px dashed #9a94c4;background:#fff;color:#24204a;font-size:clamp(20px,5.5vw,44px);font-weight:700;display:grid;place-items:center;padding:0}
+.ws.f{border-style:solid;border-color:#24204a}
+.ws.bad{background:#ffd9d1;border-color:#ee3b33;color:#c4211a}
+.ws.ok{background:#d4f4e1;border-color:#25a866;color:#146b3e}
+.wtiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px auto;max-width:760px}
+.wt{width:clamp(50px,10vw,70px);height:clamp(50px,10vw,70px);border-radius:18px;font-size:clamp(26px,5.5vw,40px);font-weight:700;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.wt.used{visibility:hidden}
+.wbar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px}
 /* dialogo y avisos */
 .dlg{position:fixed;inset:0;background:rgba(20,16,50,.55);display:none;place-items:center;padding:16px;z-index:20;overflow:auto}
 .dlg.on{display:grid}
@@ -297,6 +307,18 @@ document.getElementById('gForm').addEventListener('submit',async e=>{
    <div class="cols" id="cOpts"></div>
    <div class="msg" id="cMsg"></div>
    <label class="voice"><input type="checkbox" id="vozC"> Leer las preguntas en voz alta</label>
+  </div>
+ </section>
+ <section id="v-palabras">
+  <div class="tabs" id="wTabs"></div>
+  <div class="play">
+   <div class="qrow"><div class="q">Mira el dibujo y arma su nombre</div><button class="spk" id="wSpk" aria-label="Escuchar la palabra"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+   <div class="wpic" id="wPic" role="img"></div>
+   <div class="wslots" id="wSlots"></div>
+   <div class="wtiles" id="wTiles"></div>
+   <div class="msg" id="wMsg" aria-live="polite"></div>
+   <div class="wbar"><button class="btn alt" id="wHint">Una ayudita</button><button class="btn" id="wNew">Otra palabra</button></div>
+   <label class="voice"><input type="checkbox" id="vozW" checked> Decir la palabra en voz alta</label>
   </div>
  </section>
 </main>
@@ -735,7 +757,7 @@ $('dlgYes').onclick=()=>{$('dlg').classList.remove('on');const c=dlgCb;dlgCb=nul
 $('dlgNo').onclick=()=>{$('dlg').classList.remove('on');dlgCb=null};
 
 /* ---------- Navegación ---------- */
-const TITLES={inicio:'Pinta y juega',colorear:'Colorear',dibujar:'Dibujar',pintar:'¡A pintar!',galeria:'Mis dibujos',numeros:'Números',laberinto:'Laberinto',colores:'Colores y animales'};
+const TITLES={inicio:'Pinta y juega',colorear:'Colorear',dibujar:'Dibujar',pintar:'¡A pintar!',galeria:'Mis dibujos',numeros:'Números',laberinto:'Laberinto',colores:'Colores y animales',palabras:'Palabras'};
 let view='inicio';
 function go(v){if(location.hash.slice(1)===v)show(v);else location.hash=v}
 function show(v){
@@ -750,6 +772,7 @@ function show(v){
  if(v==='numeros'&&!M.ans&&M.ans!==0)newM();
  if(v==='laberinto'&&!Z.cells)newMaze();
  if(v==='colores'&&!CG.a)newC();
+ if(v==='palabras'&&!PW.w)newW();
  scrollTo(0,0);
 }
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -782,7 +805,8 @@ const TILES=[
  ['galeria','Mis dibujos','var(--vio)',`<svg viewBox="0 0 64 64"><rect x="10" y="14" width="34" height="30" rx="4" fill="#fff" stroke="${INK}" stroke-width="3" transform="rotate(-8 27 29)"/><rect x="20" y="20" width="34" height="30" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M24 46l9-11 6 7 4-4 7 8z" fill="#25a866"/><circle cx="44" cy="28" r="4" fill="#ffd23f"/></svg>`],
  ['numeros','Números','var(--org)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><text x="32" y="43" text-anchor="middle" font-size="28" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">1+2</text></svg>`],
  ['laberinto','Laberinto','var(--grn)',`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#fff"/><path d="M14 14h36v36H14V22h28v20H22V30h12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
- ['colores','Colores','var(--pnk)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><circle cx="24" cy="26" r="9" fill="#ff5b3a"/><circle cx="40" cy="26" r="9" fill="#ffd23f"/><circle cx="32" cy="40" r="9" fill="#3fa7d6"/></svg>`]
+ ['colores','Colores','var(--pnk)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><circle cx="24" cy="26" r="9" fill="#ff5b3a"/><circle cx="40" cy="26" r="9" fill="#ffd23f"/><circle cx="32" cy="40" r="9" fill="#3fa7d6"/></svg>`],
+ ['palabras','Palabras','#14a3a3',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><text x="32" y="40" text-anchor="middle" font-size="21" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">ABC</text></svg>`]
 ];
 $('tiles').innerHTML=TILES.map(([v,n,c,i])=>`<button class="tile" data-go="${v}" style="background:${c}">${i}${n}</button>`).join('');
 $('tiles').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
@@ -1085,6 +1109,63 @@ $('cOpts').onclick=e=>{
  if(b.dataset.c===CG.a.c){CG.done=true;$('cArt').querySelectorAll('.m').forEach(m=>m.setAttribute('fill',COLS[CG.a.c]));const t=`¡Sí! ${CG.a.n[0].toUpperCase()+CG.a.n.slice(1)} es ${CG.a.c}.`;$('cMsg').textContent=t;confetti();addStar();if($('vozC').checked)say(t);setTimeout(newC,2200)}
  else{b.disabled=true;$('cMsg').textContent=`No, no es ${b.dataset.c}. ¡Prueba otra vez!`}
 };
+
+/* ---------- Palabras ---------- */
+const WORDS={
+ facil:[['SOL','☀️'],['PEZ','🐟'],['GATO','🐱'],['CASA','🏠'],['LUNA','🌙'],['OSO','🐻'],['PATO','🦆'],['VACA','🐄'],['TREN','🚆'],['PAN','🍞'],['UVA','🍇'],['RANA','🐸'],['BOTA','👢'],['FOCA','🦭'],['LORO','🦜'],['MANO','✋'],['LEÓN','🦁'],['MONO','🐒'],['NUBE','☁️'],['PIÑA','🍍'],['AUTO','🚗'],['FLOR','🌸'],['DADO','🎲'],['PIE','🦶']],
+ medio:[['PERRO','🐶'],['BANANA','🍌'],['CERDO','🐷'],['GALLO','🐓'],['TIGRE','🐯'],['CEBRA','🦓'],['AVIÓN','✈️'],['BARCO','🚢'],['ÁRBOL','🌳'],['HELADO','🍦'],['PULPO','🐙'],['CONEJO','🐰'],['RATÓN','🐭'],['PIZZA','🍕'],['TORTA','🎂'],['LLAVE','🔑'],['GLOBO','🎈'],['PELOTA','⚽'],['COHETE','🚀'],['JIRAFA','🦒'],['CAMIÓN','🚚'],['DELFÍN','🐬'],['VOLCÁN','🌋'],['SANDÍA','🍉'],['ABEJA','🐝'],['TOMATE','🍅'],['DRAGÓN','🐉'],['CORONA','👑'],['REGALO','🎁']],
+ dificil:[['TORTUGA','🐢'],['DINOSAURIO','🦕'],['MARIPOSA','🦋'],['ELEFANTE','🐘'],['COCODRILO','🐊'],['ESTRELLA','⭐'],['CABALLO','🐴'],['MANZANA','🍎'],['HELICÓPTERO','🚁'],['ARCOÍRIS','🌈'],['TIBURÓN','🦈'],['BICICLETA','🚲'],['CARACOL','🐌'],['ZANAHORIA','🥕'],['FRUTILLA','🍓'],['MURCIÉLAGO','🦇'],['CANGREJO','🦀'],['CASTILLO','🏰'],['CALABAZA','🎃'],['PAYASO','🤡']]
+};
+const WL=[['facil','Fácil',0],['medio','Medio',1],['dificil','Difícil',2]];
+const WCOL=['#ff5b3a','#3fa7d6','#25a866','#7b5cff','#ff9f1c','#ff6fae'];
+const PW={lvl:'facil',w:null,pic:'',tiles:[],fill:[],order:{},done:false,busy:false};
+$('wTabs').innerHTML=WL.map(([k,n])=>`<button class="tab" data-w="${k}">${n}</button>`).join('');
+$('wTabs').onclick=e=>{const b=e.target.closest('[data-w]');if(b){PW.lvl=b.dataset.w;newW()}};
+function newW(){
+ document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===PW.lvl));
+ const o=PW.order;if(!o[PW.lvl]||!o[PW.lvl].length){o[PW.lvl]=shuffle(WORDS[PW.lvl].slice());if(o[PW.lvl][o[PW.lvl].length-1][0]===PW.w)o[PW.lvl].unshift(o[PW.lvl].pop())}
+ const [w,pic]=o[PW.lvl].pop();PW.w=w;PW.pic=pic;PW.done=false;PW.busy=false;
+ const extra=WL.find(l=>l[0]===PW.lvl)[2],ABC='ABCDEFGILMNOPRSTU';
+ const ls=[...w];for(let i=0;i<extra;i++)ls.push(ABC[rnd(0,ABC.length-1)]);
+ let t;for(let k=0;k<12;k++){t=shuffle(ls.slice());if(t.slice(0,w.length).join('')!==w)break}
+ PW.tiles=t;PW.fill=Array(w.length).fill(null);
+ $('wPic').textContent=pic;$('wPic').setAttribute('aria-label',w.toLowerCase());$('wMsg').textContent='';
+ drawW();if($('vozW').checked)say(w.toLowerCase());
+}
+function drawW(bad){
+ const used=new Set(PW.fill.filter(i=>i!==null));
+ $('wSlots').innerHTML=PW.fill.map((ti,i)=>{const L=ti===null?'':PW.tiles[ti];const c=ti===null?'':PW.done?' f ok':bad&&bad.has(i)?' f bad':' f';return `<button class="ws${c}" data-s="${i}" aria-label="${L?'Letra '+L+', toca para quitarla':'Espacio vacío'}">${L}</button>`}).join('');
+ $('wTiles').innerHTML=PW.tiles.map((L,i)=>`<button class="wt${used.has(i)?' used':''}" data-l="${i}" style="background:${WCOL[i%WCOL.length]}" aria-label="Letra ${L}"${used.has(i)?' tabindex="-1" aria-hidden="true"':''}>${L}</button>`).join('');
+}
+function checkW(){
+ if(PW.fill.some(i=>i===null))return;
+ if(PW.fill.map(i=>PW.tiles[i]).join('')===PW.w){
+  PW.done=true;drawW();$('wMsg').textContent=`¡Muy bien! Dice ${PW.w}`;confetti();addStar();
+  if($('vozW').checked)say('¡Muy bien! '+PW.w.toLowerCase());setTimeout(()=>{if(view==='palabras'&&PW.done)newW()},2400);return;
+ }
+ const bad=new Set(PW.fill.map((ti,i)=>PW.tiles[ti]!==PW.w[i]?i:-1).filter(i=>i>=0));
+ PW.busy=true;drawW(bad);$('wMsg').textContent='¡Casi! Las letras rojas no van ahí';
+ setTimeout(()=>{bad.forEach(i=>PW.fill[i]=null);PW.busy=false;drawW()},1300);
+}
+$('wTiles').onclick=e=>{
+ const b=e.target.closest('[data-l]');if(!b||PW.done||PW.busy||b.classList.contains('used'))return;
+ const i=PW.fill.indexOf(null);if(i<0)return;
+ PW.fill[i]=+b.dataset.l;$('wMsg').textContent='';drawW();checkW();
+};
+$('wSlots').onclick=e=>{
+ const b=e.target.closest('[data-s]');if(!b||PW.done||PW.busy)return;
+ const i=+b.dataset.s;if(PW.fill[i]===null)return;PW.fill[i]=null;drawW();
+};
+$('wHint').onclick=()=>{
+ if(PW.done||PW.busy)return;
+ let i=PW.fill.findIndex((ti,k)=>ti===null||PW.tiles[ti]!==PW.w[k]);if(i<0)return;
+ for(let k=i;k<PW.fill.length;k++)PW.fill[k]=null;
+ const used=new Set(PW.fill.filter(x=>x!==null));
+ PW.fill[i]=PW.tiles.findIndex((L,k)=>L===PW.w[i]&&!used.has(k));
+ $('wMsg').textContent=`La letra ${i+1} es ${PW.w[i]}`;drawW();checkW();
+};
+$('wNew').onclick=newW;
+$('wSpk').onclick=()=>{if(PW.w)say(PW.w.toLowerCase())};
 
 /* ---------- Recarga en caliente ---------- */
 function hotSnap(){const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({cur:cur?{id:cur.id,t:cur.t,f:cur.f,sj:JSON.stringify(cur.s),oj:JSON.stringify(cur.o||[]),a:cur.a,ts:cur.ts}:null}))}
