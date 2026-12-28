@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinta y juega</title>
-<meta name="claude:search" content="Aplicación infantil para colorear dinosaurios y animales tocando cada zona con el color elegido, dibujar a mano libre sobre un lienzo en blanco o sobre fondos de paisaje, mar y volcán, y guardar los dibujos en una galería. También se puede subir una imagen propia, que se convierte en líneas para colorear. Incluye juegos didácticos para niños pequeños: contar, sumar y restar con huevos de dinosaurio, laberintos y adivinar el color de cada animal. Estilo de libro de colorear con colores vivos y botones grandes.">
+<meta name="claude:search" content="Aplicación infantil para colorear dinosaurios y animales tocando cada zona con el color elegido, dibujar a mano libre sobre un lienzo en blanco o sobre fondos de paisaje, mar y volcán, y guardar los dibujos en una galería. También se puede subir una imagen propia, que se convierte en líneas para colorear. Incluye juegos didácticos para niños pequeños: contar, sumar y restar con huevos de dinosaurio, laberintos, un juego de saltos para aprender a multiplicar y adivinar el color de cada animal. Estilo de libro de colorear con colores vivos y botones grandes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -140,6 +140,18 @@ section{display:none}section.on{display:block}
 .wt{width:clamp(50px,10vw,70px);height:clamp(50px,10vw,70px);border-radius:18px;font-size:clamp(26px,5.5vw,40px);font-weight:700;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .wt.used{visibility:hidden}
 .wbar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+/* saltos */
+.tile[data-go=saltos]{grid-column:span 2}
+.jq{font-size:clamp(34px,7vw,56px);font-weight:700;line-height:1.1}
+.jbar{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:18px;margin:6px 4px}
+#jcv{display:block;width:100%;height:360px;border-radius:20px;touch-action:none}
+.jpad{display:flex;justify-content:space-between;gap:12px;margin-top:14px;user-select:none;-webkit-user-select:none}
+.jpad div{display:flex;gap:10px}
+.jpad button{min-width:72px;height:72px;border-radius:22px;background:var(--sky);color:#fff;font-size:32px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.2);touch-action:none;-webkit-touch-callout:none}
+.jpad button.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.jpad .jj{min-width:130px;background:var(--red);font-size:24px}
+@media(max-width:560px){#v-saltos .play{padding:12px}#jTabs{gap:6px;flex-wrap:nowrap}#jTabs .tab{flex:1;padding:8px 4px;font-size:15px}}
+@media(max-width:420px){.tile[data-go=saltos]{grid-column:auto}}
 /* dialogo y avisos */
 .dlg{position:fixed;inset:0;background:rgba(20,16,50,.55);display:none;place-items:center;padding:16px;z-index:20;overflow:auto}
 .dlg.on{display:grid}
@@ -319,6 +331,19 @@ document.getElementById('gForm').addEventListener('submit',async e=>{
    <div class="msg" id="wMsg" aria-live="polite"></div>
    <div class="wbar"><button class="btn alt" id="wHint">Una ayudita</button><button class="btn" id="wNew">Otra palabra</button></div>
    <label class="voice"><input type="checkbox" id="vozW" checked> Decir la palabra en voz alta</label>
+  </div>
+ </section>
+ <section id="v-saltos">
+  <div class="tabs" id="jTabs"></div>
+  <div class="play">
+   <div class="qrow"><div class="jq" id="jQ"></div><button class="spk" id="jSpk" aria-label="Escuchar la pregunta"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+   <div class="jbar"><span id="jN"></span><span id="jE"></span></div>
+   <canvas id="jcv" role="img" aria-label="Un dinosaurio corre por la selva y salta sobre cubos con números"></canvas>
+   <div class="jpad" id="jPad"><div><button data-j="l" aria-label="Izquierda">&larr;</button><button data-j="r" aria-label="Derecha">&rarr;</button></div><button class="jj" data-j="u">Saltar</button></div>
+   <div class="msg" id="jMsg" aria-live="polite"></div>
+   <div style="text-align:center"><button class="btn" id="jNew">Empezar de nuevo</button></div>
+   <label class="voice"><input type="checkbox" id="vozJ"> Leer las preguntas en voz alta</label>
+   <p class="note" style="text-align:center">Con teclado: flechas para correr y barra espaciadora para saltar.</p>
   </div>
  </section>
 </main>
@@ -757,7 +782,7 @@ $('dlgYes').onclick=()=>{$('dlg').classList.remove('on');const c=dlgCb;dlgCb=nul
 $('dlgNo').onclick=()=>{$('dlg').classList.remove('on');dlgCb=null};
 
 /* ---------- Navegación ---------- */
-const TITLES={inicio:'Pinta y juega',colorear:'Colorear',dibujar:'Dibujar',pintar:'¡A pintar!',galeria:'Mis dibujos',numeros:'Números',laberinto:'Laberinto',colores:'Colores y animales',palabras:'Palabras'};
+const TITLES={inicio:'Pinta y juega',colorear:'Colorear',dibujar:'Dibujar',pintar:'¡A pintar!',galeria:'Mis dibujos',numeros:'Números',laberinto:'Laberinto',colores:'Colores y animales',palabras:'Palabras',saltos:'Salta y multiplica'};
 let view='inicio';
 function go(v){if(location.hash.slice(1)===v)show(v);else location.hash=v}
 function show(v){
@@ -773,6 +798,7 @@ function show(v){
  if(v==='laberinto'&&!Z.cells)newMaze();
  if(v==='colores'&&!CG.a)newC();
  if(v==='palabras'&&!PW.w)newW();
+ if(v==='saltos'){if(J.zones)jRun();else newJ()}
  scrollTo(0,0);
 }
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -806,7 +832,8 @@ const TILES=[
  ['numeros','Números','var(--org)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><text x="32" y="43" text-anchor="middle" font-size="28" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">1+2</text></svg>`],
  ['laberinto','Laberinto','var(--grn)',`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#fff"/><path d="M14 14h36v36H14V22h28v20H22V30h12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
  ['colores','Colores','var(--pnk)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><circle cx="24" cy="26" r="9" fill="#ff5b3a"/><circle cx="40" cy="26" r="9" fill="#ffd23f"/><circle cx="32" cy="40" r="9" fill="#3fa7d6"/></svg>`],
- ['palabras','Palabras','#14a3a3',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><text x="32" y="40" text-anchor="middle" font-size="21" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">ABC</text></svg>`]
+ ['palabras','Palabras','#14a3a3',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><text x="32" y="40" text-anchor="middle" font-size="21" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">ABC</text></svg>`],
+ ['saltos','Salta y multiplica','#3d6fe0',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><rect x="14" y="32" width="36" height="22" rx="5" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><text x="32" y="49" text-anchor="middle" font-size="16" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">16</text><path d="M32 26V11M25 19l7 7 7-7" fill="none" stroke="#2fb35a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`]
 ];
 $('tiles').innerHTML=TILES.map(([v,n,c,i])=>`<button class="tile" data-go="${v}" style="background:${c}">${i}${n}</button>`).join('');
 $('tiles').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
@@ -1166,6 +1193,168 @@ $('wHint').onclick=()=>{
 };
 $('wNew').onclick=newW;
 $('wSpk').onclick=()=>{if(PW.w)say(PW.w.toLowerCase())};
+
+/* ---------- Salta y multiplica ---------- */
+/* El dinosaurio corre por la selva; en cada zona hay que caer encima del cubo con el resultado */
+const JL=[[3,5,'Tablas 1 a 3'],[5,5,'Tablas 1 a 5'],[10,10,'Tablas 1 a 10']];
+const JH=450,JG=372,JZ=1000,JQ=5,JTOP=JG-122,JCW=74;
+const J={lvl:0,zones:null,i:0,x:80,y:JG,vx:0,vy:0,dir:1,on:true,air:0,want:0,cam:0,W:800,t:0,eggs:0,keys:{},won:false,wet:0,raf:0,last:0,acc:0,hint:false};
+const jc=$('jcv'),jx=jc.getContext('2d');
+$('jTabs').innerHTML=JL.map((l,i)=>`<button class="tab" data-jl="${i}">${l[2]}</button>`).join('');
+$('jTabs').onclick=e=>{const b=e.target.closest('[data-jl]');if(b){J.lvl=+b.dataset.jl;b.blur();newJ()}};
+$('jNew').onclick=()=>{$('jNew').blur();newJ()};
+function jOpts(a,b){
+ const r=a*b,c=shuffle([(a+1)*b,a*(b+1),(a-1)*b,a*(b-1),r+1,r-1,a+b].filter(n=>n>0&&n!==r)),o=new Set([r]);
+ for(const n of c){if(o.size===3)break;o.add(n)}
+ while(o.size<3)o.add(r+o.size+1);
+ return shuffle([...o]);
+}
+function newJ(){
+ const [ma,mb]=JL[J.lvl],used=new Set();J.zones=[];
+ while(J.zones.length<JQ){
+  const a=rnd(1,ma),b=rnd(J.zones.length?2:1,mb),k=a+'x'+b;if(used.has(k))continue;used.add(k);
+  const i=J.zones.length,x0=i*JZ,cols=shuffle(['#ff7a5c','#5ec8ff','#b79bff']);
+  const ponds=i%2?[[x0+190,x0+265],[x0+365,x0+440]]:[[x0+255,x0+340]];
+  J.zones.push({a,b,x0,ponds,solved:false,open:0,
+   cubes:jOpts(a,b).map((n,j)=>({n,x:x0+580+j*125,y:JTOP,c:cols[j],st:'',t:0})),
+   eggs:ponds.flatMap(p=>[-34,0,34].map((d,q)=>({x:(p[0]+p[1])/2+d,y:JG-(q===1?128:104),got:false})))});
+ }
+ Object.assign(J,{i:0,x:80,y:JG,vx:0,vy:0,dir:1,on:true,air:0,want:0,cam:0,eggs:0,won:false,wet:0,hint:false,keys:{}});
+ document.querySelectorAll('[data-jl]').forEach(b=>b.classList.toggle('on',+b.dataset.jl===J.lvl));
+ $('jMsg').textContent='Salta encima del cubo correcto';$('jNew').textContent='Empezar de nuevo';
+ jAsk();jRun();
+}
+const jSay=()=>{const z=J.zones[J.i];return `¿Cuánto es ${z.a} por ${z.b}?`};
+function jAsk(){const z=J.zones[J.i];$('jQ').textContent=`${z.a} × ${z.b} = ?`;jBar();if($('vozJ').checked)say(jSay())}
+function jBar(){$('jN').textContent=`Pregunta ${J.i+1} de ${JQ}`;$('jE').textContent=`Huevos: ${J.eggs}`}
+$('jSpk').onclick=()=>{if(J.zones)say(jSay())};
+function jLand(z,c){
+ if(z.solved||c.st)return;
+ if(c.n===z.a*z.b){
+  z.solved=true;c.st='ok';J.hint=false;z.cubes.forEach(o=>{if(o!==c&&!o.st){o.st='bad';o.t=0}});
+  $('jQ').textContent=`${z.a} × ${z.b} = ${c.n}`;$('jMsg').textContent='¡Muy bien! Sigue corriendo';
+  confetti();addStar();if($('vozJ').checked)say(`¡Muy bien! ${z.a} por ${z.b} son ${c.n}`);
+ }else{
+  c.st='bad';c.t=0;J.hint=true;
+  $('jMsg').textContent=`No es ${c.n}. Cuenta los huevos: ${z.a} ${z.a===1?'fila':'filas'} de ${z.b}`;
+ }
+}
+function jStep(d){
+ J.t+=d;const k=J.keys,z=J.zones[J.i];
+ for(const q of J.zones){if(q.solved&&q.open<1)q.open=Math.min(1,q.open+d*1.6);for(const c of q.cubes)if(c.st==='bad')c.t+=d}
+ if(J.won)k.l=k.r=k.u=0;
+ const goal=((k.r?1:0)-(k.l?1:0))*240;
+ J.vx+=Math.max(-1900*d,Math.min(1900*d,goal-J.vx));if(goal)J.dir=goal>0?1:-1;
+ J.want=Math.max(0,J.want-d);J.air=J.on?0:J.air+d;
+ if(J.want>0&&J.air<.1&&J.vy>=0&&J.y<=JG){J.vy=-760;J.on=false;J.air=1;J.want=0}
+ const py=J.y;J.vy+=1900*d;J.y+=J.vy*d;J.x+=J.vx*d;J.on=false;
+ J.x=Math.max(24,Math.min(JZ*JQ+330,J.x));
+ /* puerta de la zona */
+ if(!z.solved)J.x=Math.min(J.x,z.x0+JZ-62);
+ let pond=null;
+ for(const q of J.zones)for(const p of q.ponds)if(J.x>p[0]+6&&J.x<p[1]-6)pond=p;
+ if(py>JG+2){ /* ya está dentro del charco */
+  J.x-=J.vx*d;
+  if(J.y>JG+80){J.x=(J.wetP||[J.x+60])[0]-46;J.y=JG-60;J.vx=J.vy=0;J.dir=1;$('jMsg').textContent='¡Chof! Salta el charco'}
+ }else if(J.y>=JG&&!pond){J.y=JG;J.vy=0;J.on=true}
+ else if(J.y>JG+2&&pond)J.wetP=pond;
+ /* cubos: solo se pisan cayendo desde arriba */
+ if(J.vy>=0)for(const q of J.zones)for(const c of q.cubes)
+  if(c.st!=='bad'&&Math.abs(J.x-c.x)<JCW/2+8&&py<=c.y+.5&&J.y>=c.y){J.y=c.y;J.vy=0;J.on=true;jLand(q,c)}
+ for(const q of J.zones)for(const e of q.eggs)if(!e.got&&Math.abs(e.x-J.x)<30&&Math.abs(e.y-(J.y-28))<38){e.got=true;J.eggs++;jBar()}
+ if(z.solved&&J.i<JQ-1&&J.x>z.x0+JZ+10){J.i++;J.hint=false;$('jMsg').textContent='Salta encima del cubo correcto';jAsk()}
+ if(!J.won&&z.solved&&J.i===JQ-1&&J.x>JZ*JQ+190){J.won=true;$('jMsg').textContent=`¡Llegaste al nido con ${J.eggs} huevos!`;$('jNew').textContent='Jugar otra vez';confetti();if($('vozJ').checked)say('¡Llegaste al nido! ¡Muy bien!')}
+ /* cámara: al llegar a los cubos se ven los tres */
+ const lx=J.x-z.x0;let cx=J.x-J.W*.36;if(!z.solved&&lx>430)cx=z.x0+705-J.W/2;
+ cx=Math.min(cx,J.x-40);cx=Math.max(cx,J.x-J.W+40);
+ cx=Math.max(0,Math.min(JZ*JQ+360-J.W,cx));J.cam+=(cx-J.cam)*Math.min(1,d*5);
+}
+/* ---- dibujo ---- */
+const jE=(x,y,a,b,f,s=3)=>{jx.beginPath();jx.ellipse(x,y,a,b,0,0,7);jx.fillStyle=f;jx.fill();if(s){jx.lineWidth=s;jx.stroke()}};
+const jR=(x,y,w,h,r,f,s=3)=>{jx.beginPath();jx.roundRect(x,y,w,h,r);jx.fillStyle=f;jx.fill();if(s){jx.lineWidth=s;jx.stroke()}};
+const jP=(p,f,s=3)=>{const q=new Path2D(p);jx.fillStyle=f;jx.fill(q);if(s){jx.lineWidth=s;jx.stroke(q)}};
+function jEgg(x,y,k,c){jE(x,y,10*k,13*k,'#fff4d6',2.5*k);jE(x-3*k,y-3*k,2.4*k,2.4*k,c,0);jE(x+3*k,y+4*k,3*k,3*k,c,0)}
+function jDino(){
+ const run=J.on&&Math.abs(J.vx)>20,s=run?Math.sin(J.t*18):0;
+ jx.save();jx.translate(J.x,J.y+(J.won&&J.on?-Math.abs(Math.sin(J.t*7))*10:0));jx.scale(J.dir,1);
+ const l1=J.on?s*8:-7,l2=J.on?-s*8:9;
+ jR(-12+l1,-15,10,15,4,'#23964a');
+ jP('M-14 -30 C-30 -30 -38 -22 -44 -12 C-30 -12 -20 -12 -10 -14Z','#2fb35a');
+ jP('M-20 -30 L-20 -42 L-10 -36 L-8 -48 L2 -40Z','#ff9233',2.5);
+ jE(-2,-24,18,15,'#2fb35a');jE(3,-20,10,9,'#c9f29b',0);
+ jR(2+l2,-15,10,15,4,'#2fb35a');
+ jE(14,-44,17,13,'#2fb35a');
+ jE(16,-49,5,5.5,'#fff',2);jE(18,-49,2.2,2.6,INK,0);jE(27,-46,1.4,1.4,INK,0);
+ jx.beginPath();jx.moveTo(17,-38);jx.quadraticCurveTo(23,-35,28,-39);jx.lineWidth=2;jx.stroke();
+ jx.beginPath();jx.moveTo(10,-27);jx.lineTo(17,-25+s);jx.lineWidth=5;jx.stroke();
+ jx.restore();
+}
+function jDraw(){
+ const x=jx,W=J.W,k=jc.height/JH;x.setTransform(k,0,0,k,0,0);x.lineJoin=x.lineCap='round';x.strokeStyle=INK;
+ const g=x.createLinearGradient(0,0,0,JG);g.addColorStop(0,'#7fd3ff');g.addColorStop(1,'#fff0c2');x.fillStyle=g;x.fillRect(0,0,W,JH);
+ jE(W-70,64,30,30,'#ffd23f',0);
+ /* fondo lejano */
+ const span=900,far=n=>{const o=-((J.cam*n)%span);return[o,o+span,o+span*2]};
+ for(const o of far(.15)){
+  jP(`M${o+90} 372 L${o+215} 170 L${o+275} 170 L${o+410} 372Z`,'#c79a8b',0);jP(`M${o+215} 170 L${o+275} 170 L${o+290} 198 Q${o+272} 190 ${o+262} 214 Q${o+246} 192 ${o+232} 206 Q${o+214} 192 ${o+199} 198Z`,'#ff7a2e',0);
+  for(const[a,b,r]of[[240,140,20],[262,118,26],[292,98,20]])jE(o+a,b,r,r*.75,'#fff7ea',0);
+  for(const[a,b]of[[560,96],[790,140]]){jE(o+a,b,36,14,'#fff',0);jE(o+a+18,b-10,22,16,'#fff',0)}
+ }
+ for(const o of far(.4)){x.fillStyle='#8ed18a';for(const[a,r]of[[60,120],[300,90],[520,140],[780,110]]){x.beginPath();x.ellipse(o+a,JG+20,r*1.4,r,0,0,7);x.fill()}
+  for(const a of[170,420,680]){jR(o+a-6,JG-120,12,130,5,'#a9764a',0);for(let i=0;i<5;i++){const t=-Math.PI*(.05+i*.225);jP(`M${o+a} ${JG-118} Q${o+a+Math.cos(t)*36} ${JG-140+Math.sin(t)*30} ${o+a+Math.cos(t)*62} ${JG-104+Math.sin(t)*34} Q${o+a+Math.cos(t)*30} ${JG-118+Math.sin(t)*18} ${o+a} ${JG-118}Z`,'#4fae5b',0)}}}
+ x.save();x.translate(-J.cam,0);const a0=J.cam-60,a1=J.cam+W+60;
+ /* suelo y charcos */
+ x.fillStyle='#b9783f';x.fillRect(a0,JG,a1-a0,JH-JG);x.fillStyle='#4cc35a';x.fillRect(a0,JG,a1-a0,18);
+ x.fillStyle='#9c6231';for(let p=Math.floor(a0/90)*90;p<a1;p+=90){x.beginPath();x.ellipse(p+30,JG+42,11,6,0,0,7);x.ellipse(p+76,JG+62,8,5,0,0,7);x.fill()}
+ x.beginPath();x.moveTo(a0,JG);x.lineTo(a1,JG);x.lineWidth=3;x.stroke();
+ for(const z of J.zones){
+  if(z.x0>a1||z.x0+JZ+200<a0)continue;
+  for(const[p,q]of z.ponds)jR(p,JG-3,q-p,JH,[0,0,0,0],'#2f8fd6',3);
+  for(const f of[60,470,850]){const X=z.x0+f;for(const d of[-16,-6,6,16])jP(`M${X} ${JG} Q${X+d*.3} ${JG-20} ${X+d*1.4} ${JG-26+Math.abs(d)*.4} Q${X+d*1.1} ${JG-8} ${X} ${JG}Z`,'#2fa04c',2)}
+  z.eggs.forEach((e,n)=>{if(!e.got)jEgg(e.x,e.y+Math.sin(J.t*3+n)*3,1,['#ff6fae','#7b5cff','#ff9233'][n%3])});
+  for(const c of z.cubes){
+   if(c.st==='bad'&&c.t>1)continue;
+   x.save();x.translate(c.x,c.y+(c.st==='bad'?c.t*c.t*420:0));if(c.st==='bad'){x.rotate(c.t*.5);x.globalAlpha=1-c.t}
+   jR(-JCW/2,0,JCW,60,12,c.st==='ok'?'#ffd23f':c.c,3.5);x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.roundRect(-JCW/2+7,6,JCW-14,7,4);x.fill();
+   x.fillStyle=INK;x.font='700 34px Fredoka,"Trebuchet MS",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c.n,0,36);x.restore();
+  }
+  /* puerta de troncos */
+  const gx=z.x0+JZ-24;if(z.open<1){x.save();x.beginPath();x.rect(gx-40,0,90,JG);x.clip();const dy=z.open*200;for(let i=0;i<3;i++)jR(gx-24+i*17,JG-185+dy+(i%2)*10,17,200,6,i%2?'#a9693a':'#c07f4a');jR(gx-30,JG-130+dy,63,12,5,'#2fa04c');x.restore()}
+ }
+ /* nido */
+ const nx=JZ*JQ+230;jEgg(nx-16,JG-32,1.3,'#ff6fae');jEgg(nx+16,JG-32,1.3,'#5ec8ff');jEgg(nx,JG-36,1.4,'#25a866');jP(`M${nx-58} ${JG-28} Q${nx} ${JG-8} ${nx+58} ${JG-28} Q${nx+50} ${JG+2} ${nx} ${JG+2} Q${nx-50} ${JG+2} ${nx-58} ${JG-28}Z`,'#c08a4e');
+ jDino();
+ for(const z of J.zones)for(const[p,q]of z.ponds)if(q>a0&&p<a1){x.fillStyle='rgba(63,167,230,.78)';x.fillRect(p+2,JG+14,q-p-4,JH);x.beginPath();for(let v=p+6;v<q-14;v+=22){x.moveTo(v,JG+20);x.quadraticCurveTo(v+6,JG+14+Math.sin(J.t*4+v)*2,v+14,JG+20)}x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.strokeStyle=INK}
+ x.restore();
+ /* ayuda visual: filas de huevos */
+ if(J.hint){const z=J.zones[J.i],s=Math.min(26,150/z.a),w=z.b*s+24,h=z.a*s+20,X=W/2-w/2;jR(X,14,w,h,14,'#fff');for(let r=0;r<z.a;r++)for(let c=0;c<z.b;c++)jEgg(X+12+s*(c+.5),24+s*(r+.5),s/31,['#ff6fae','#3fa7d6'][r%2])}
+}
+function jSize(){
+ const w=jc.clientWidth;if(!w)return;const h=Math.round(Math.max(210,Math.min(480,innerHeight*.52,w*.95)));
+ jc.style.height=h+'px';const r=Math.min(2,devicePixelRatio||1);jc.width=Math.round(w*r);jc.height=Math.round(h*r);J.W=JH*w/h;if(J.zones)jDraw();
+}
+const jro=new ResizeObserver(jSize);jro.observe($('jPad'));addEventListener('resize',jSize);
+function jTick(t){
+ if(view!=='saltos'){J.raf=0;J.keys={};return}
+ J.acc+=Math.min(.05,(t-J.last)/1000);J.last=t;while(J.acc>=1/120){jStep(1/120);J.acc-=1/120}
+ jDraw();J.raf=requestAnimationFrame(jTick);
+}
+function jRun(){jSize();if(!J.raf){J.last=performance.now();J.acc=0;J.raf=requestAnimationFrame(jTick)}}
+/* controles: teclado y botones táctiles */
+const jKey=e=>({ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',' ':'u'})[e.key];
+addEventListener('keydown',e=>{
+ if(view!=='saltos')return;const k=jKey(e);if(!k||(e.key===' '&&e.target.closest&&e.target.closest('button,input')))return;
+ e.preventDefault();if(k==='u'){if(!e.repeat)J.want=.14}else J.keys[k]=1;
+});
+addEventListener('keyup',e=>{const k=jKey(e);if(k)J.keys[k]=0});
+addEventListener('blur',()=>{J.keys={}});
+document.querySelectorAll('[data-j]').forEach(b=>{
+ const k=b.dataset.j,up=()=>{b.classList.remove('on');J.keys[k]=0};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');if(k==='u')J.want=.14;else J.keys[k]=1});
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',e=>{if(e.detail===0&&k==='u')J.want=.14});
+});
 
 /* ---------- Recarga en caliente ---------- */
 function hotSnap(){const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({cur:cur?{id:cur.id,t:cur.t,f:cur.f,sj:JSON.stringify(cur.s),oj:JSON.stringify(cur.o||[]),a:cur.a,ts:cur.ts}:null}))}
