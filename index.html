@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinta y juega</title>
-<meta name="claude:search" content="Aplicación infantil para colorear dinosaurios y animales tocando cada zona con el color elegido, dibujar a mano libre sobre un lienzo en blanco o sobre fondos de paisaje, mar y volcán, y guardar los dibujos en una galería. También se puede subir una imagen propia, que se convierte en líneas para colorear. Incluye juegos didácticos para niños pequeños: contar, sumar y restar con huevos de dinosaurio, laberintos, un juego de saltos para aprender a multiplicar y adivinar el color de cada animal. Estilo de libro de colorear con colores vivos y botones grandes.">
+<meta name="claude:search" content="Aplicación infantil para colorear dinosaurios y animales tocando cada zona con el color elegido, dibujar a mano libre sobre un lienzo en blanco o sobre fondos de paisaje, mar y volcán, y guardar los dibujos en una galería. También se puede subir una imagen propia, que se convierte en líneas para colorear. Incluye juegos didácticos para niños pequeños: contar, sumar y restar con huevos de dinosaurio, laberintos, un juego de saltos para aprender a multiplicar, una carrera con un erizo que come manzanas con el resultado y adivinar el color de cada animal. Estilo de libro de colorear con colores vivos y botones grandes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -141,7 +141,6 @@ section{display:none}section.on{display:block}
 .wt.used{visibility:hidden}
 .wbar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px}
 /* saltos */
-.tile[data-go=saltos]{grid-column:span 2}
 .jq{font-size:clamp(34px,7vw,56px);font-weight:700;line-height:1.1}
 .jbar{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:18px;margin:6px 4px}
 #jcv{display:block;width:100%;height:360px;border-radius:20px;touch-action:none}
@@ -151,7 +150,12 @@ section{display:none}section.on{display:block}
 .jpad button.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .jpad .jj{min-width:130px;background:var(--red);font-size:24px}
 @media(max-width:560px){#v-saltos .play{padding:12px}#jTabs{gap:6px;flex-wrap:nowrap}#jTabs .tab{flex:1;padding:8px 4px;font-size:15px}}
-@media(max-width:420px){.tile[data-go=saltos]{grid-column:auto}}
+/* erizo */
+@media(max-width:420px){.tile[data-go=erizo]{grid-column:span 2}}
+#ecv{display:block;width:100%;height:360px;border-radius:20px;touch-action:manipulation;cursor:pointer}
+.ejump{display:block;width:100%;min-height:76px;margin-top:14px;border-radius:22px;background:var(--red);color:#fff;font-size:28px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.2);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ejump:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+@media(max-width:560px){#v-erizo .play{padding:12px}#eTabs{gap:6px;flex-wrap:nowrap}#eTabs .tab{flex:1;padding:8px 4px;font-size:16px}}
 /* dialogo y avisos */
 .dlg{position:fixed;inset:0;background:rgba(20,16,50,.55);display:none;place-items:center;padding:16px;z-index:20;overflow:auto}
 .dlg.on{display:grid}
@@ -344,6 +348,19 @@ document.getElementById('gForm').addEventListener('submit',async e=>{
    <div style="text-align:center"><button class="btn" id="jNew">Empezar de nuevo</button></div>
    <label class="voice"><input type="checkbox" id="vozJ"> Leer las preguntas en voz alta</label>
    <p class="note" style="text-align:center">Con teclado: flechas para correr y barra espaciadora para saltar.</p>
+  </div>
+ </section>
+ <section id="v-erizo">
+  <div class="tabs" id="eTabs"></div>
+  <div class="play">
+   <div class="qrow"><div class="jq" id="eQ"></div><button class="spk" id="eSpk" aria-label="Escuchar la pregunta"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+   <div class="jbar"><span id="eN"></span><span id="eB"></span></div>
+   <canvas id="ecv" role="img" aria-label="Un erizo corre por el bosque y elige entre una manzana arriba y otra abajo"></canvas>
+   <button class="ejump" id="eJump">¡Saltar!</button>
+   <div class="msg" id="eMsg" aria-live="polite"></div>
+   <div style="text-align:center"><button class="btn alt" id="eNew" style="background:var(--soft)">Empezar de nuevo</button></div>
+   <label class="voice"><input type="checkbox" id="vozE"> Leer las preguntas en voz alta</label>
+   <p class="note" style="text-align:center">Salta con el botón, tocando el dibujo o con la barra espaciadora.</p>
   </div>
  </section>
 </main>
@@ -782,7 +799,7 @@ $('dlgYes').onclick=()=>{$('dlg').classList.remove('on');const c=dlgCb;dlgCb=nul
 $('dlgNo').onclick=()=>{$('dlg').classList.remove('on');dlgCb=null};
 
 /* ---------- Navegación ---------- */
-const TITLES={inicio:'Pinta y juega',colorear:'Colorear',dibujar:'Dibujar',pintar:'¡A pintar!',galeria:'Mis dibujos',numeros:'Números',laberinto:'Laberinto',colores:'Colores y animales',palabras:'Palabras',saltos:'Salta y multiplica'};
+const TITLES={inicio:'Pinta y juega',colorear:'Colorear',dibujar:'Dibujar',pintar:'¡A pintar!',galeria:'Mis dibujos',numeros:'Números',laberinto:'Laberinto',colores:'Colores y animales',palabras:'Palabras',saltos:'Salta y multiplica',erizo:'Erizo veloz'};
 let view='inicio';
 function go(v){if(location.hash.slice(1)===v)show(v);else location.hash=v}
 function show(v){
@@ -798,6 +815,7 @@ function show(v){
  if(v==='laberinto'&&!Z.cells)newMaze();
  if(v==='colores'&&!CG.a)newC();
  if(v==='palabras'&&!PW.w)newW();
+ if(v==='erizo'){if(E.q)eRun();else newE()}
  if(v==='saltos'){if(J.zones)jRun();else newJ()}
  scrollTo(0,0);
 }
@@ -833,7 +851,8 @@ const TILES=[
  ['laberinto','Laberinto','var(--grn)',`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#fff"/><path d="M14 14h36v36H14V22h28v20H22V30h12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
  ['colores','Colores','var(--pnk)',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><circle cx="24" cy="26" r="9" fill="#ff5b3a"/><circle cx="40" cy="26" r="9" fill="#ffd23f"/><circle cx="32" cy="40" r="9" fill="#3fa7d6"/></svg>`],
  ['palabras','Palabras','#14a3a3',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><text x="32" y="40" text-anchor="middle" font-size="21" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">ABC</text></svg>`],
- ['saltos','Salta y multiplica','#3d6fe0',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><rect x="14" y="32" width="36" height="22" rx="5" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><text x="32" y="49" text-anchor="middle" font-size="16" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">16</text><path d="M32 26V11M25 19l7 7 7-7" fill="none" stroke="#2fb35a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`]
+ ['saltos','Salta y multiplica','#3d6fe0',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><rect x="14" y="32" width="36" height="22" rx="5" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><text x="32" y="49" text-anchor="middle" font-size="16" font-weight="700" font-family="Fredoka,sans-serif" fill="${INK}">16</text><path d="M32 26V11M25 19l7 7 7-7" fill="none" stroke="#2fb35a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
+ ['erizo','Erizo veloz','#8a5a34',`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff"/><path d="M44 44H14l5-6-7-3 8-4-4-7 9 1 1-8 7 6 7-4 2 9z" fill="#8a5a34" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M36 28c10 0 14 6 19 11-3 5-12 6-19 5z" fill="#ffe2bd" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="55" cy="39" r="3" fill="${INK}"/><circle cx="44" cy="35" r="2" fill="${INK}"/></svg>`]
 ];
 $('tiles').innerHTML=TILES.map(([v,n,c,i])=>`<button class="tile" data-go="${v}" style="background:${c}">${i}${n}</button>`).join('');
 $('tiles').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
@@ -1199,7 +1218,7 @@ $('wSpk').onclick=()=>{if(PW.w)say(PW.w.toLowerCase())};
 const JL=[[3,5,'Tablas 1 a 3'],[5,5,'Tablas 1 a 5'],[10,10,'Tablas 1 a 10']];
 const JH=450,JG=372,JZ=1000,JQ=5,JTOP=JG-122,JCW=74;
 const J={lvl:0,zones:null,i:0,x:80,y:JG,vx:0,vy:0,dir:1,on:true,air:0,want:0,cam:0,W:800,t:0,eggs:0,keys:{},won:false,wet:0,raf:0,last:0,acc:0,hint:false};
-const jc=$('jcv'),jx=jc.getContext('2d');
+const jc=$('jcv'),jctx=jc.getContext('2d');let jx=jctx; /* lienzo en el que se dibuja ahora */
 $('jTabs').innerHTML=JL.map((l,i)=>`<button class="tab" data-jl="${i}">${l[2]}</button>`).join('');
 $('jTabs').onclick=e=>{const b=e.target.closest('[data-jl]');if(b){J.lvl=+b.dataset.jl;b.blur();newJ()}};
 $('jNew').onclick=()=>{$('jNew').blur();newJ()};
@@ -1290,7 +1309,7 @@ function jDino(){
  jx.restore();
 }
 function jDraw(){
- const x=jx,W=J.W,k=jc.height/JH;x.setTransform(k,0,0,k,0,0);x.lineJoin=x.lineCap='round';x.strokeStyle=INK;
+ jx=jctx;const x=jx,W=J.W,k=jc.height/JH;x.setTransform(k,0,0,k,0,0);x.lineJoin=x.lineCap='round';x.strokeStyle=INK;
  const g=x.createLinearGradient(0,0,0,JG);g.addColorStop(0,'#7fd3ff');g.addColorStop(1,'#fff0c2');x.fillStyle=g;x.fillRect(0,0,W,JH);
  jE(W-70,64,30,30,'#ffd23f',0);
  /* fondo lejano */
@@ -1354,6 +1373,132 @@ document.querySelectorAll('[data-j]').forEach(b=>{
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
  b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('click',e=>{if(e.detail===0&&k==='u')J.want=.14});
+});
+
+/* ---------- Erizo veloz ---------- */
+/* El erizo corre solo: hay que saltar a la manzana de arriba o seguir por el suelo para comer la de abajo */
+const EM=[['s','Sumas'],['r','Restas'],['m','Multiplicar']],EGOAL=6;
+const E={mode:'s',q:null,x:0,h:0,vh:0,v:0,turbo:0,slow:0,want:0,ok:0,bel:0,logs:[],nuts:[],puffs:[],ax:0,up:0,lo:0,eaten:'',over:0,home:0,won:false,W:800,t:0,raf:0,last:0,acc:0,used:new Set()};
+const ec=$('ecv'),ex=ec.getContext('2d');
+$('eTabs').innerHTML=EM.map(([k,n])=>`<button class="tab" data-em="${k}">${n}</button>`).join('');
+$('eTabs').onclick=e=>{const b=e.target.closest('[data-em]');if(b){E.mode=b.dataset.em;b.blur();newE()}};
+$('eNew').onclick=()=>{$('eNew').blur();newE()};
+const eG=x=>372+Math.sin(x*.0042)*20+Math.sin(x*.0097+1)*9; /* altura del suelo */
+function eMake(){
+ let a,b,k,n=0;
+ do{
+  if(E.mode==='s'){a=rnd(1,5);b=rnd(1,5)}else if(E.mode==='r'){a=rnd(2,9);b=rnd(1,a-1)}else{a=rnd(1,5);b=rnd(2,5)}
+  k=E.mode+a+'_'+b;
+ }while(E.used.has(k)&&n++<40);
+ E.used.add(k);
+ const [r,s,w]=E.mode==='s'?[a+b,'+','más']:E.mode==='r'?[a-b,'−','menos']:[a*b,'×','por'];
+ E.q={r,txt:`${a} ${s} ${b}`,say:`${a} ${w} ${b}`};
+}
+/* Coloca el siguiente tramo: bellotas, a veces un tronco, y las dos manzanas */
+function ePlace(from){
+ const r=E.q.r,d=E.mode==='m'?rnd(1,3):rnd(1,2),bad=r-d>0&&Math.random()<.5?r-d:r+d,top=Math.random()<.5;
+ E.up=top?r:bad;E.lo=top?bad:r;E.ax=from+1650;E.eaten='';
+ E.logs=E.logs.filter(l=>l.x>E.x-600);E.nuts=E.nuts.filter(n=>n.x>E.x-600);
+ if(E.ok)E.logs.push({x:from+640,hit:false});
+ for(let i=0;i<5;i++)E.nuts.push({x:from+(E.ok?560:480)+i*40,h:26+Math.sin((i+.5)/5*Math.PI)*118,got:false});
+ $('eQ').textContent=E.q.txt+' = ?';if($('vozE').checked)say('¿Cuánto es '+E.q.say+'?');
+}
+function eBar(){$('eN').textContent=`Aciertos: ${E.ok} de ${EGOAL}`;$('eB').textContent=`Bellotas: ${E.bel}`}
+function newE(){
+ Object.assign(E,{x:0,h:0,vh:0,v:0,turbo:0,slow:0,want:0,ok:0,bel:0,logs:[],nuts:[],puffs:[],over:0,home:0,won:false,used:new Set()});
+ document.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('on',b.dataset.em===E.mode));
+ $('eMsg').textContent='Salta si la respuesta está arriba';$('eNew').textContent='Empezar de nuevo';
+ eMake();ePlace(-100);eBar();eRun();
+}
+$('eSpk').onclick=()=>{if(E.q)say('¿Cuánto es '+E.q.say+'?')};
+function eChoose(){
+ const high=E.h>62,n=high?E.up:E.lo;E.eaten=high?'up':'lo';E.over=1.1;
+ if(n===E.q.r){
+  E.ok++;E.turbo=1.5;$('eQ').textContent=`${E.q.txt} = ${n}`;$('eMsg').textContent='¡Ñam! ¡Turbo!';eBar();confetti();addStar();
+  if($('vozE').checked)say('¡Muy bien!');
+  if(E.ok>=EGOAL)E.home=E.x+1500;
+ }else{E.slow=1.1;$('eQ').textContent=`${E.q.txt} = ${E.q.r}`;$('eMsg').textContent=`Esa era ${n}. ¡Vamos otra vez!`}
+ E.good=n===E.q.r;
+}
+const eJumpNow=()=>{E.want=.16};
+function eStep(d){
+ E.t+=d;E.turbo=Math.max(0,E.turbo-d);E.slow=Math.max(0,E.slow-d);E.want=Math.max(0,E.want-d);
+ let goal=E.turbo?680:E.slow?130:270;
+ if(E.home){const left=E.home-E.x;if(left<420)goal=Math.min(goal,Math.max(0,left*1.6));if(left<8&&!E.won){E.won=true;$('eMsg').textContent=`¡Llegaste a casa con ${E.bel} bellotas!`;$('eNew').textContent='Jugar otra vez';confetti();if($('vozE').checked)say('¡Llegaste a casa! ¡Muy bien!')}}
+ E.v+=Math.max(-1500*d,Math.min(900*d,goal-E.v));const px=E.x;E.x+=E.v*d;
+ if(E.want&&E.h===0&&!E.won){E.vh=790;E.want=0;E.h=.01}
+ if(E.h>0){E.vh-=1900*d;E.h+=E.vh*d;if(E.h<=0){E.h=0;E.vh=0}}
+ if(!E.home&&!E.eaten&&px<E.ax&&E.x>=E.ax)eChoose();
+ if(E.over>0){E.over-=d;if(E.over<=0&&!E.home){if(E.good)eMake();ePlace(E.x+(E.turbo?E.turbo*400:0));$('eMsg').textContent='Salta si la respuesta está arriba'}}
+ for(const l of E.logs)if(!l.hit&&Math.abs(l.x-E.x)<26&&E.h<26){l.hit=true;if(!E.turbo){E.slow=.7;$('eMsg').textContent='¡Ups, un tronco!'}}
+ for(const n of E.nuts)if(!n.got&&Math.abs(n.x-E.x)<28&&Math.abs(n.h-E.h-24)<46){n.got=true;E.bel++;eBar()}
+ if(E.v>500&&Math.random()<d*30)E.puffs.push({x:E.x-30,h:E.h+6+Math.random()*16,t:0});
+ for(const p of E.puffs)p.t+=d*2;E.puffs=E.puffs.filter(p=>p.t<1);
+}
+/* ---- dibujo ---- */
+function eHog(){
+ const y=eG(E.x)-E.h,sl=E.h?-E.vh*.0004:Math.atan((eG(E.x+12)-eG(E.x-12))/24),run=E.v>15,s=E.h?1:run?Math.sin(E.t*(E.v>400?34:20)):0;
+ jx.save();jx.translate(E.x,y+(E.won?-Math.abs(Math.sin(E.t*7))*9:0));jx.rotate(sl);
+ for(const[a,k]of[[-13,s],[-4,-s],[9,s],[17,-s]]){jx.beginPath();jx.moveTo(a,-12);jx.lineTo(a+k*8,-2);jx.lineWidth=8;jx.stroke();jx.strokeStyle='#e9b98a';jx.lineWidth=4;jx.stroke();jx.strokeStyle=INK}
+ /* púas en abanico */
+ let p='M14 -10 L-26 -9';for(let i=0;i<8;i++){const a=Math.PI*(1.02+i*.108),b=a+.17;p+=` L${(-3+Math.cos(a)*36).toFixed(1)} ${(-16+Math.sin(a)*33).toFixed(1)} L${(-3+Math.cos(b)*25).toFixed(1)} ${(-16+Math.sin(b)*23).toFixed(1)}`}
+ jP(p+' L20 -26Z','#8a5a34',2.5);
+ for(const[a,b]of[[-16,-20],[-7,-28],[-6,-16],[3,-22]])jP(`M${a+5} ${b+3} L${a-4} ${b-4}`,'#8a5a34',2);
+ jP('M6 -34 C20 -36 26 -22 39 -17 C37 -8 20 -5 7 -8 C0 -14 0 -28 6 -34Z','#ffe2bd',2.5);
+ jE(8,-33,5,5,'#e9b98a',2.5);jE(39,-17,3.6,3.6,INK,0);jE(20,-23,2.6,3.2,INK,0);jE(21,-24,.9,.9,'#fff',0);jE(17,-15,3.4,2.2,'#ffa58f',0);
+ jx.beginPath();jx.moveTo(26,-12);jx.quadraticCurveTo(30,-9,33,-13);jx.lineWidth=2;jx.stroke();
+ /* bufanda */
+ const f=Math.sin(E.t*16)*4,g=Math.min(1,E.v/300);jP(`M4 -11 Q${-14*g} ${-10+f} ${-14-24*g} ${-14+f+(1-g)*12} L${-14-22*g} ${-5+f+(1-g)*12} Q${-12*g} ${-3-f*.4} 6 -5Z`,'#ff9f1c',2);
+ jR(2,-13,14,8,4,'#ff9f1c',2);
+ jx.restore();
+}
+function eApple(x,y,n,c){
+ jP(`M${x} ${y-20} q2 -12 10 -14`,'transparent',4);jP(`M${x+3} ${y-24} q12 -10 20 0 q-10 8 -20 0Z`,'#4cc35a',2.5);
+ jP(`M${x} ${y-20} C${x+12} ${y-30} ${x+34} ${y-20} ${x+30} ${y+4} C${x+27} ${y+26} ${x+10} ${y+30} ${x} ${y+25} C${x-10} ${y+30} ${x-27} ${y+26} ${x-30} ${y+4} C${x-34} ${y-20} ${x-12} ${y-30} ${x} ${y-20}Z`,c,3);
+ jx.fillStyle=INK;jx.font='700 30px Fredoka,"Trebuchet MS",sans-serif';jx.textAlign='center';jx.textBaseline='middle';jx.fillText(n,x,y+4);
+}
+function eDraw(){
+ jx=ex;const x=jx,W=E.W,k=ec.height/450,cam=E.x-Math.min(190,W*.24);x.setTransform(k,0,0,k,0,0);x.lineJoin=x.lineCap='round';x.strokeStyle=INK;
+ const g=x.createLinearGradient(0,0,0,380);g.addColorStop(0,'#ffc27a');g.addColorStop(1,'#fff3d6');x.fillStyle=g;x.fillRect(0,0,W,450);
+ jE(W*.78,92,40,40,'#fff6cf',0);
+ const far=n=>{const o=-((cam*n%900)+900)%900;return[o,o+900,o+1800]};
+ for(const o of far(.12)){jP(`M${o} 450 L${o} 260 Q${o+140} 150 ${o+300} 250 T${o+600} 230 T${o+900} 260 L${o+901} 450Z`,'#e6b48f',0)}
+ for(const o of far(.35))for(const[a,r,c]of[[70,62,'#e98a4a'],[250,48,'#d9713c'],[410,70,'#f0a94e'],[600,54,'#e07b43'],[770,64,'#f2b75c']]){jR(o+a-7,240,14,200,4,'#94674a',0);jE(o+a,226,r,r*.95,c,0)}
+ x.save();x.translate(-cam,0);const a0=cam-20,a1=cam+W+20;
+ let p=`M${a0} 460`;for(let v=a0;v<=a1+12;v+=12)p+=` L${v.toFixed(1)} ${eG(v).toFixed(1)}`;jP(p+` L${a1+12} 460Z`,'#a9693a',3);
+ p='';for(let v=a0;v<=a1+12;v+=12)p+=(p?' L':'M')+v.toFixed(1)+' '+(eG(v)+9).toFixed(1);x.lineWidth=15;x.strokeStyle='#d99a3a';x.stroke(new Path2D(p));x.strokeStyle=INK;
+ for(let v=Math.floor(a0/130)*130;v<a1;v+=130){jE(v+40,eG(v+40)+42,10,5,'#8d5429',0);const q=v+90,yy=eG(q);jP(`M${q} ${yy+3} q-10 -8 -8 -20 q10 4 8 20 q2 -16 12 -16 q0 12 -12 16Z`,['#e0562f','#f2b13c'][Math.abs(Math.round(v/130))%2],2)}
+ /* casa */
+ if(E.home){const X=E.home+95,Y=eG(X);jP(`M${X-46} ${Y+6} L${X-38} ${Y-70} L${X+38} ${Y-70} L${X+46} ${Y+6}Z`,'#ffe9c9');jR(X-15,Y-42,30,46,[15,15,0,0],'#a9693a');jP(`M${X-74} ${Y-62} C${X-70} ${Y-150} ${X+70} ${Y-150} ${X+74} ${Y-62} Q${X} ${Y-44} ${X-74} ${Y-62}Z`,'#e0453a');for(const[a,b,r]of[[-36,-88,9],[2,-108,12],[40,-86,8]])jE(X+a,Y+b,r,r*.85,'#fff',0)}
+ for(const l of E.logs)if(l.x>a0-40&&l.x<a1+40){const Y=eG(l.x);jR(l.x-20,Y-26,40,30,10,'#a9764a');jE(l.x+12,Y-11,9,13,'#f0cfa0',2.5);jE(l.x+12,Y-11,3.5,6,'#f0cfa0',2)}
+ for(const n of E.nuts)if(!n.got&&n.x<a1+20&&n.x>a0-20){const Y=eG(n.x)-n.h;jE(n.x,Y+3,8,10,'#d08a4a',2.5);jR(n.x-10,Y-9,20,9,5,'#7a4a2b',2.5)}
+ for(const q of E.puffs){x.globalAlpha=.7*(1-q.t);jE(q.x-q.t*20,eG(q.x)-q.h,6+q.t*12,5+q.t*9,'#fff',0);x.globalAlpha=1}
+ eHog();
+ x.restore();
+ /* manzanas: esperan en el borde derecho hasta que llega su sitio */
+ if(!E.home||E.over>0){
+  const sx=E.ax-cam,X=Math.min(sx,W-46),gy=eG(cam+X);
+  if(X>-40){if(E.eaten!=='up')eApple(X,gy-150,E.up,'#ff8a73');if(E.eaten!=='lo')eApple(X,gy-32,E.lo,'#a6dc6a')}
+ }
+ if(E.turbo&&!calm.matches){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=4;x.beginPath();for(let i=0;i<8;i++){const q=(i*197-E.t*1500)%(W+200),qx=(q+W+200)%(W+200)-100,qy=60+i*36;x.moveTo(qx,qy);x.lineTo(qx+80,qy)}x.stroke();x.strokeStyle=INK}
+}
+function eSize(){
+ const w=ec.clientWidth;if(!w)return;const h=Math.round(Math.max(210,Math.min(480,innerHeight*.5,w*.95)));
+ ec.style.height=h+'px';const r=Math.min(2,devicePixelRatio||1);ec.width=Math.round(w*r);ec.height=Math.round(h*r);E.W=450*w/h;if(E.q)eDraw();
+}
+const ero=new ResizeObserver(eSize);ero.observe($('eJump'));addEventListener('resize',eSize);
+function eTick(t){
+ if(view!=='erizo'){E.raf=0;return}
+ E.acc+=Math.min(.05,(t-E.last)/1000);E.last=t;while(E.acc>=1/120){eStep(1/120);E.acc-=1/120}
+ eDraw();E.raf=requestAnimationFrame(eTick);
+}
+function eRun(){eSize();if(!E.raf){E.last=performance.now();E.acc=0;E.raf=requestAnimationFrame(eTick)}}
+for(const b of[ec,$('eJump')])b.addEventListener('pointerdown',eJumpNow);
+$('eJump').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+ if(view!=='erizo'||(e.key!==' '&&e.key!=='ArrowUp'))return;
+ const b=e.target.closest&&e.target.closest('button,input');if(e.key===' '&&b&&b.id!=='eJump')return;
+ e.preventDefault();if(!e.repeat)eJumpNow();
 });
 
 /* ---------- Recarga en caliente ---------- */
